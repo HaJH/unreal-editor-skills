@@ -1,0 +1,10 @@
+{
+  "name": "unreal-editor",
+  "description": "Driving a running Unreal Editor from an agent: the editor MCP server's tools, their quiet failure modes, and how to check that an edit really landed.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Jeonghyeon Ha"
+  },
+  "homepage": "https://github.com/HaJH/unreal-editor-skills",
+  "repository": "https://github.com/HaJH/unreal-editor-skills"
+}
