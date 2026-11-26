@@ -23,6 +23,9 @@ editor tab.
 
 ## Graph panels
 
+Only for pasting without the AgentEditorTools plugin — with it, import T3D through `ImportGraph` and open
+no editor ([materials](materials.md)).
+
 - The graph canvas has no ref of its own. Click a text inside it — the faint domain watermark in the
   lower right (e.g. "Material", localised) — to give it focus, then send `Ctrl+A`, `Delete`, `Ctrl+V`.
 - Put T3D on the clipboard from the shell and read it back before pasting; another program can overwrite

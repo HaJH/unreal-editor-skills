@@ -37,8 +37,9 @@ renders and the output log yourself** — a successful return is not evidence.
   so get their go-ahead before writing into their editor.
 - **Keep an asset's editor closed while changing that asset through MCP.** An open asset editor holds its own
   copy and writes it back on Apply, discarding the MCP edit.
-- **After changing a material graph through MCP, re-apply it from the material editor.** See
-  [materials](references/materials.md) "Root output and MCP edits".
+- **Import material graphs with `ImportGraph` when the AgentEditorTools plugin is there** — no asset
+  editor, no Apply. Without it, after changing a material graph through MCP, re-apply it from the material
+  editor. See [materials](references/materials.md).
 - **Verify renders by capture, read through a script, never by eye on a screenshot.** See
   [verification](references/verification.md).
 
@@ -47,8 +48,8 @@ renders and the output log yourself** — a successful return is not evidence.
 | Topic | File | Read when |
 |---|---|---|
 | Batching calls in one script | [scripting](references/scripting.md) | More than a few calls, or a call that must not abort the batch |
-| Clicking and typing in editor UI | [slate](references/slate.md) | Pasting T3D, pressing Apply, closing tabs, anything only the UI can do |
-| Material graphs and instances | [materials](references/materials.md) | Pasting a graph, wiring the output, group order, instance switches |
+| Clicking and typing in editor UI | [slate](references/slate.md) | Pasting T3D without the plugin, pressing Apply, closing tabs, anything only the UI can do |
+| Material graphs and instances | [materials](references/materials.md) | Importing or pasting a graph, wiring the output, group order, instance switches |
 | Checking the result | [verification](references/verification.md) | Before saying a material or instance "works"; reading compile failures |
 | Saving, moving, deleting assets | [assets](references/assets.md) | Renames, cleanup, finding what still references an asset |
 
@@ -57,7 +58,8 @@ renders and the output log yourself** — a successful return is not evidence.
 | Mistake | What happens | Instead |
 |---|---|---|
 | Trusting `true` from a write | The value was refused or overwritten later | Read it back with the matching getter |
-| Wiring a material output by MCP and stopping there | Material and instances render black, no error anywhere | Re-apply from the material editor |
+| Wiring a material output by MCP and stopping there | Material and instances render black, no error anywhere | Import with `ImportGraph`, or re-apply from the material editor |
+| Reading only `bSucceeded` from `ImportGraph` | An unmatched root pin is a warning; the material renders black | Read `diagnostics` too |
 | Calling tools in a script with try/except around a risky one | The whole script call still fails and its result is lost | Filter names first (`list_parameters`) |
 | Judging a render from one capture of an animated material | Time alone makes captures differ | Capture reference → target → reference in one call |
 | Reading only the failure line of the log | The cause sits on the indented lines below it | Read the lines after `[AssetLog] … Failed to compile` |
