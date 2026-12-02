@@ -40,6 +40,7 @@ renders and the output log yourself** — a successful return is not evidence.
 - **Import material graphs with `ImportGraph` when the AgentEditorTools plugin is there** — no asset
   editor, no Apply. Without it, after changing a material graph through MCP, re-apply it from the material
   editor. See [materials](references/materials.md).
+- 나이아가라 모듈·동적 입력·함수 그래프도 같은 `ImportGraph`로 넣는다. 스크래치 패드 경로와 클립보드 형식은 [그래프 가져오기](references/materials.md#나이아가라-스크립트-그래프)에서 확인한다.
 - **Verify renders by capture, read through a script, never by eye on a screenshot.** See
   [verification](references/verification.md).
 

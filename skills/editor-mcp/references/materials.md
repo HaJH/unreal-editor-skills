@@ -22,6 +22,13 @@ Check with `list_toolsets`.
    black. `EditorOpen` means the asset's editor is open — close it and call again.
 5. Capture and confirm it renders ([verification](verification.md)).
 
+## 나이아가라 스크립트 그래프
+
+1. `ImportGraph`의 `assetPath`에 모듈·동적 입력·함수 스크립트 에셋 경로를 준다. 시스템 또는 이미터에 속한 스크래치 패드는 실제 스크립트의 전체 하위 객체 경로를 쓴다. 예를 들어 시스템 소유 모듈은 `/Game/Effects/NS_Example.NS_Example:ReadValues`다.
+2. `t3DFilePath`에는 `NiagaraClipboardContent` 래퍼의 절대 경로를 준다. `ExportedNodes`를 Base64로 인코딩하기 전에 노드 텍스트에 `NiagaraNodeOutput` 블록을 넣고, 대상 출력 핀 이름과 원본 핀의 `LinkedTo`를 적는다. 에디터의 복사는 출력 노드를 생략한다.
+3. `bReplace`는 기존 출력 노드를 유지하고 그래프의 나머지 노드를 교체한다. 결과의 `bSucceeded`와 `diagnostics`를 함께 읽는다. `NoRoot`는 출력 블록 누락, `UnmatchedRootPin`은 출력 연결 실패, `CompileError`는 컴파일 실패를 뜻한다. 호출 시스템을 로드한 상태에서 컴파일 결과와 스택 입력을 확인한다.
+4. 모듈이 읽을 데이터 인터페이스 사용자 파라미터가 필요하면 같은 타입의 스택 입력을 `Linked`로 설정하고 `User.<이름>`을 지정한다. 엔진이 연결한 타입으로 파라미터를 만든다.
+
 ## Pasting a graph — without the plugin
 
 1. As step 1–2 above.
