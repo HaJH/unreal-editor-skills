@@ -1,0 +1,164 @@
+# Native nodes
+
+Pin labels and property names as the source defines them (`Engine/Plugins/PCG/Source/PCG/`,
+headers under `Public/Elements/`). `GetNativeNodeSchema` is the live check; this file is for the
+behaviour the schema does not show. Shared pin labels: `In`, `Out`, `Overrides`.
+
+## Attribute operations
+
+### Attribute Maths Op (and every metadata op: Boolean, Compare, Vector, Trig, Rotator, Transform, String)
+
+- **Every input pin is required.** A binary operation with `InB` unwired is culled together with
+  everything below it. Wire a Create Constant, or wire the same data into `InA` and `InB` and pick
+  each operand with `InputSource1` / `InputSource2`. Inline pin defaults exist in the editor but
+  are not reachable from tools.
+- **Pin names:** unary operations use `In`; Clamp uses `In`, `Min`, `Max`; Lerp uses `InA`,
+  `InB`, `Ratio`; other binary and ternary operations use `InA`, `InB`, `InC`. Output `Out`.
+- **Set `Operation` explicitly.** The node only exists as preconfigured entries, one per
+  operation; a node made by class has whatever default the class gives.
+- **Output** is a copy of the first spatial input plus the result attribute at `OutputTarget`
+  (default `@Source`, the first input's selector).
+- **Cardinality:** data counts must be 1:N, N:1 or N:N, and a single element broadcasts. A
+  one-entry attribute set therefore works as a constant against every point.
+- Divide by zero returns 0.
+
+### Attribute Remap
+
+- Maps `InRangeMin..InRangeMax` to `OutRangeMin..OutRangeMax`, or along a curve.
+- `bClampToUnitRange` clamps to 0..1, not to the out range.
+- Use it to widen a narrow noise output (see Spatial Noise).
+
+### Attribute Noise
+
+- Writes random values in `NoiseMin..NoiseMax` (Set, Minimum, Maximum, Add, Multiply).
+  `InputSource` defaults to `$Density`, and the result is clamped when the target is `$Density`.
+- Seeded per point from `$Seed`; on an attribute set, from the index.
+
+### Create Constant / Add Attribute
+
+- **Create Constant:** no input; one Param output with one entry. Type and value live in
+  `AttributeTypes` (`Type` plus `DoubleValue`, `VectorValue`, `NameValue` …). Set `OutputTarget`,
+  or the attribute is called `None`.
+- **Add Attribute:** stamps an attribute onto each input, from its own constant or from an
+  attribute set on its `Attributes` pin.
+
+### Attribute Select / Reduce / Partition
+
+- **Select:** the min, max or median along an axis; outputs `Attribute` (Param) and `Point`.
+- **Reduce:** average, min, max, sum or join of one attribute into an attribute set. A `None`
+  output name does not fall back to the input name; set it.
+- **Partition:** splits data into one data per distinct attribute value.
+
+## Points
+
+### Create Points
+
+- No input. `PointsToCreate` is an array of point structs; each point has its own transform,
+  bounds, color, density and seed. Use it to author a small set of rows or anchors whose values
+  differ per point.
+- A point with seed 0 gets a seed from its position.
+
+### Create Points Grid
+
+- `GridExtents` (half size) and `CellSize`. Point extents become half the cell size, whatever the
+  header comment says.
+
+### Copy Points
+
+- Copies every point of `Source` onto every point of `Target`. Both pins are required.
+- **`bCopyEachSourceOnEveryTarget` is on by default:** N source data × M target data. Turn it off
+  for N:N, N:1 or 1:N; other counts error.
+- **Transform** (`Private/Elements/PCGCopyPoints.cpp`): the output is the source transform times
+  the target transform. With `ScaleInheritance` Relative (default), a target's scale stretches both
+  the source layout's positions and each copied point. A unit-sized source layout copied onto
+  targets of different scale gives layouts of different size.
+  - With `ScaleInheritance` Source and `bApplyTargetScaleToPositions` on, positions stretch but
+    each point keeps its own scale — spacing grows without stretching the pieces. Rotation has the
+    same pair.
+- Color Relative multiplies; seed Relative hashes source and target seeds. Density and bounds
+  come from the source.
+
+### Transform Points
+
+- Random offset, rotation and scale per point, seeded from node `Seed` and `$Seed`. An offset that
+  is not absolute is rotated by the point's rotation.
+- `bRecomputeSeed` resets `$Seed` from the new position.
+
+### Duplicate Point
+
+- Repeats each point `Iterations` times along `Direction`, stepping by the point's bounds size.
+  Keeps the source point unless `bOutputSourcePoint` is off.
+
+### Bounds Modifier / Extents Modifier
+
+- Change a point's local bounds: Set, Intersect, Include, Translate, Scale (default Scale, with
+  identity values). Extents are half sizes.
+
+## Sampling and noise
+
+### Surface Sampler
+
+- `PointsPerSquaredMeter` sets density, but the cell is never smaller than twice
+  `PointExtents`, so large extents cap the density.
+- Without a `Bounding Shape`, the actor's bounds limit sampling.
+
+### Spatial Noise
+
+- Writes noise into `ValueTarget` (default `$Density`). Modes: Perlin2D, Caustic2D, Voronoi2D,
+  FractionalBrownian2D, EdgeMask2D. A `None` target writes nothing, silently.
+- **Perlin2D stays near 0.5.** The output is a sum of octaves around 0.5 and never reaches 0 or 1;
+  `Contrast` 1 applies no stretch. Widen it with Attribute Remap before thresholding.
+- **Scale:** at `Transform` scale 1, one noise feature spans about a hundred metres. Raise the
+  `Transform` scale for smaller features.
+- The node seed only shifts the noise; the value itself comes from position.
+
+### Density Filter
+
+- Keeps points with density in `LowerBound..UpperBound`. **`LowerBound` defaults to 0.5**, so an
+  untouched node drops roughly half of uniformly random points.
+
+### Filter Attribute Elements / by Range
+
+- Split by comparing an attribute with a constant or with another data's attribute. Outputs
+  `InsideFilter` and `OutsideFilter`.
+
+### Self Pruning
+
+- Removes overlapping points. **Its settings are nested under `Parameters`**
+  (`Parameters.PruningType`, `Parameters.RadiusSimilarityFactor`); the flat names are deprecated.
+- With `bRandomizedPruning` (default), ties are broken by `$Seed`.
+
+### Spline Sampler
+
+- Settings are nested under `SamplerParams` (`SamplerParams.Mode`, `SamplerParams.Dimension`).
+- Seeds from position by default, or from an external seed and the sample index.
+
+## Spatial operations
+
+- **Difference:** `Source` minus the union of `Differences`.
+- **Intersection:** `Primary Source` against `Source1`, `Source2` …
+- **Union:** `In`, `In2` …
+- **Projection:** `In` onto `Projection Target`; settings under `ProjectionParams`.
+- **Distance:** distance from each `Source` point to the nearest `Target` point, written to an
+  attribute (default `Distance`), optionally into density.
+
+## Spawning
+
+### Static Mesh Spawner
+
+- Selector types: Weighted (default), ByAttribute, WeightedByCategory, PrimitiveData. The selector
+  is a sub-object in `MeshSelectorParameters`.
+- **Weighted entries** (`MeshEntries`): each has `Descriptor` (with `StaticMesh` and
+  `OverrideMaterials`) and `Weight`. Entries with weight 0 or less are skipped. The pick per point
+  is seeded from `$Seed`.
+- **Setting the list through tools:** see [toolset](toolset.md) "Static Mesh Spawner meshes".
+- **ByAttribute** reads a mesh path from a point attribute (`AttributeName`) — the route to choose
+  meshes from data, such as a mesh-slot parameter copied onto points.
+- Per-point materials replace `OverrideMaterials` only with `bUseAttributeMaterialOverrides` on.
+- `OutAttributeName` and `bApplyMeshBoundsToPoints` act only when the `Out` pin is connected.
+
+### Custom HLSL
+
+- Its shader text (`ShaderSource`) is not editable from tools or scripts. The node can take a
+  `PCGComputeSource` asset in `KernelSourceOverride` instead, whose `Source` is editable; this
+  route has not been run here. Prefer native nodes when the shader would come from a tool.

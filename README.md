@@ -7,6 +7,7 @@ Driving a running Unreal Editor from an agent: the editor MCP server's tools, th
 | Skill | Use when |
 |---|---|
 | `/unreal-editor:editor-mcp` | Creating or editing assets in a running editor through its MCP server (the engine's ModelContextProtocol plugin), pasting T3D into an asset editor, changing material instances, or checking that a material still renders — and whenever an MCP edit reports success but the result is wrong. |
+| `/unreal-editor:pcg-graph` | Designing, building, running or inspecting a PCG graph: subgraph layers, graph parameters, choosing variants, deterministic seeds, native node behaviour, attribute selectors, and the PCGToolset tools over the editor MCP. |
 
 ## Install
 
