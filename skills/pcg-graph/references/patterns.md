@@ -12,8 +12,9 @@ it; keep the sizes of individual pieces absolute. Then the layout scales by one 
 pieces keep their real-world size.
 
 1. Get Graph Parameter for the size and for the ratio.
-2. Attribute Maths Op `Multiply`: size into `InA`, ratio into `InB`. Both are one-entry attribute
-   sets, so the result is one entry.
+2. Attribute Maths Op `Multiply`: size into `InA`, ratio into `InB`, with `InputSource2` `@Last`
+   (the parameter's attribute is named `None`; [toolset](toolset.md) "Node types"). Both are
+   one-entry attribute sets, so the result is one entry.
 3. Wire `Out` into the target property's override pin.
 
 A property's own pin accepts any attribute name only when the set holds a single attribute. With
@@ -38,13 +39,16 @@ parameters. Bands of unequal width need a running sum (next section).
 
 ## Running sums (stacking rows of different width)
 
-PCG has no cumulative-sum node: a node sees each element on its own. Choose by where the widths
-come from:
+Most nodes see each element on its own and cannot add up the widths before it. Choose by where the
+widths come from:
 
+- **Pieces laid end to end along a line:** Subdivide Spline or Subdivide Segment ([nodes](nodes.md)
+  "Grammar subdivision"). Each module starts where the previous one ended; the grammar picks the
+  sizes, in order or at random. Try this first.
 - **Widths known when authoring:** precompute the offsets outside the graph and feed them in — as
   point positions in Create Points, or as rows of a data table (one offset column). Simplest and
   fully deterministic.
-- **Widths drawn inside the graph** (random per row): a **Loop** node (*not run*). Loop runs a
+- **Widths drawn inside the graph that no grammar can express:** a **Loop** node (*not run*). Loop runs a
   subgraph once per data on its loop pin; a pin marked as a feedback pin receives the previous
   iteration's output of the same name (`Public/Elements/PCGLoopElement.h`, `FeedbackPins`). Carry
   the running offset as a one-entry attribute set on the feedback pin, add the row's width in each
@@ -60,8 +64,8 @@ come from:
 
 1. Graph parameter `SlabMesh`, type `SoftObjectPath`.
 2. Get Graph Parameter `SlabMesh` → **Add Attribute** `Attributes` pin; Add Attribute's `In` = the
-   points. It writes the path onto every point (set `InputSource` `SlabMesh`, `OutputTarget`
-   `MeshPath`).
+   points. It writes the path onto every point (set `InputSource` `@Last` — the parameter's
+   attribute is named `None` — and `OutputTarget` `MeshPath`).
 3. Static Mesh Spawner with `MeshSelectorType` ByAttribute, `AttributeName` `MeshPath`.
 
 **A pool of meshes with weights:** keep the Weighted selector and write its `MeshEntries` per graph

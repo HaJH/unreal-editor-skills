@@ -57,6 +57,10 @@ behaviour the schema does not show. Shared pin labels: `In`, `Out`, `Overrides`.
   bounds, color, density and seed. Use it to author a small set of rows or anchors whose values
   differ per point.
 - A point with seed 0 gets a seed from its position.
+- **Points that will be a Copy Points `Source` go in `CoordinateSpace` World**, with positions
+  written relative to the origin. In LocalComponent space they already carry the volume's offset,
+  and Copy Points adds the target's position on top — a volume away from the origin then gets its
+  offset twice.
 
 ### Create Points Grid
 
@@ -132,6 +136,31 @@ behaviour the schema does not show. Shared pin labels: `In`, `Out`, `Overrides`.
 
 - Settings are nested under `SamplerParams` (`SamplerParams.Mode`, `SamplerParams.Dimension`).
 - Seeds from position by default, or from an external seed and the sample index.
+
+## Grammar subdivision
+
+### Subdivide Spline / Subdivide Segment
+
+Cut a spline or a segment into modules laid end to end by a grammar string. Each module has a
+symbol and a size (`ModulesInfo`, or attributes with `bModuleInfoAsInput`). This is the node for
+stacking pieces of different sizes along a line: each module starts where the previous one ended,
+so no running sum is needed.
+
+- **Grammar** (`Private/Grammar/PCGGrammarParser.cpp`):
+  - `[A,B]` sequence, in order.
+  - `{A:2,B:1}` stochastic, a weighted random pick.
+  - `<A,B>` priority, the first module that fits.
+  - After a module or group: `*` repeats as many times as fit, `+` at least once, a number that
+    many times.
+  - `{...}*` picks again on every repetition. `<A,B>*` always yields the first module that fits —
+    it is not random.
+- **Grammar from a parameter:** wire a String graph parameter into the `GrammarString` override pin.
+- **Output points:** at the middle of each module, with X bounds half the module size, rotation
+  along the spline (a line along Y gives yaw 90) and Z at half the module height. Read the size with
+  `$ScaledLocalSize.X`, or from the `Size` attribute (on by default; `bOutputSizeAttribute`). The
+  symbol is in the `Symbol` attribute. A module's debug color does not reach `$Color`.
+- **Seed:** stochastic picks use the node seed. Two Subdivide nodes left at their default seeds
+  pick the same sequence; give each its own `Seed`.
 
 ## Spatial operations
 

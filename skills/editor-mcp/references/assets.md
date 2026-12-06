@@ -10,6 +10,9 @@ working copy.
 - `AssetTools.save_assets(asset_paths)` saves the listed packages; an empty list saves every dirty package,
   the user's unsaved work included.
 - Confirm with `AssetTools.is_dirty(path)` and that the `.uasset` exists on disk.
+- **`SceneTools.load_level` saves dirty packages.** It accepts the Save Content prompt by itself, so
+  every unsaved package is written, the user's unsaved work included. Check the packages you touched
+  with `is_dirty` before loading a level, and save or leave them on purpose.
 
 ## Moving and renaming
 

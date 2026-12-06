@@ -33,14 +33,20 @@ Any error raised inside the script fails the whole call, side effects included.
 - `nativeNodeType` is the node's **display title** as `ListNativeNodes` prints it ("Copy Points",
   "Attribute Maths Op"), not the class name. Only nodes from the PCG module itself can be added.
   `ListNativeNodes` without `bCommonOnly: false` shows a shortlist.
-- **Get Graph Parameter:** add it with `jsonParams` `{"PropertyPath": "<parameter name>"}` and read
-  it back with `GetNodeInfo` before wiring; its output pin is `Out`. Two node classes share this
-  title, and this form is the one whose parameter can be set from a tool.
+- **Get Graph Parameter:** add it with `jsonParams` `{"PropertyPath": "<parameter name>"}`; its
+  output pin is `Out`. Two node classes share this title, and the tool makes the generic one, whose
+  parameter is set by `PropertyPath`. Its output attribute is named `None` unless
+  `OutputAttributeName` is set, so a node reading it selects `@Last` (Attribute Maths Op
+  `InputSource2: "@Last"` for a parameter on `InB`), and the shared `Overrides` pin, which matches
+  by name, needs `OutputAttributeName` set to the property name.
 - **Subgraphs:** `AddSubgraphNode(graph, subGraphForNode, …)`. Its `jsonParams` set the
   subgraph's graph parameters, not node settings.
 
 ## jsonParams
 
+- **`GetNodeInfo` lists only values that differ from the default.** A key you sent that is
+  missing there was either refused or equal to the default; check the default in the schema before
+  resending it.
 - **Keys are C++ property names** (`bCopyEachSourceOnEveryTarget`, `PointsPerSquaredMeter`),
   matched without case. Display names do not work.
 - **An unknown top-level key fails the call; an unknown key inside a struct is ignored silently.**
@@ -115,8 +121,10 @@ instead of rewriting entries.
 ## Execution problems
 
 - **"Failed to call Execute on instance …"**: generation did not start. Most often a generation is
-  still running — a volume regenerates after a graph edit — and calling again succeeds. If it
-  keeps failing, the component is deactivated, has no graph, or has invalid bounds.
+  still running — a volume regenerates after a graph edit — and calling again succeeds. In a
+  script, `ExecuteGraphInstance` right after `UpdateNode` or `ResetGraphInstanceParams` in the same
+  call fails this way; put it in the next call. Right after `SetGraphInstanceParams` it works. If
+  it keeps failing, the component is deactivated, has no graph, or has invalid bounds.
 - **Messages in the result** name a reporter node. Epic's bundled skill warns that they are an
   unreliable guide to a fix: inspect the reporter node's inputs with `GetNodeDataView` before
   changing the graph.
