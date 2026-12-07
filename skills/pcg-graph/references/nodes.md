@@ -53,7 +53,9 @@ behaviour the schema does not show. Shared pin labels: `In`, `Out`, `Overrides`.
 
 - **Select:** the min, max or median along an axis; outputs `Attribute` (Param) and `Point`.
 - **Reduce:** average, min, max, sum or join of one attribute into an attribute set. A `None`
-  output name does not fall back to the input name; set it.
+  output name does not fall back to the input name; set it. On empty input it fails with an
+  error ("could not create attribute"); a value whose source can be empty (a tier a count leaves
+  out) is better computed from the parameters it derives from.
 - **Partition:** splits data into one data per distinct attribute value.
 
 ## Points
@@ -99,6 +101,10 @@ behaviour the schema does not show. Shared pin labels: `In`, `Out`, `Overrides`.
 
 - Repeats each point `Iterations` times along `Direction`, stepping by the point's bounds size.
   Keeps the source point unless `bOutputSourcePoint` is off.
+
+### Attribute Cast
+
+- Converts `InputSource` to `OutputType` and writes it to `OutputTarget`.
 
 ### Bounds Modifier / Extents Modifier
 
@@ -194,6 +200,15 @@ so no running sum is needed.
 - **Projection:** `In` onto `Projection Target`; settings under `ProjectionParams`.
 - **Distance:** distance from each `Source` point to the nearest `Target` point, written to an
   attribute (default `Distance`), optionally into density.
+  - `TargetShape` `SphereBounds` measures to a sphere around each target whose radius is the
+    length of the target's scaled bounds extents, and the result is signed: negative inside.
+    Over several targets the smallest wins, so it is the signed distance to the union of the
+    spheres (`Private/Elements/PCGDistance.cpp`).
+  - Discs of radius r on the ground: a Bounds Modifier (Set, `X` ±50, `Y` and `Z` 0) on points
+    whose `$Scale.X` is r/50, with `$Position.Z` 0. One Distance node then tells how far each
+    point lies inside or outside a region made of discs, and a filter on the result replaces a
+    per-disc test.
+  - With no target point every source gets `MaximumDistance`.
 
 ## Spawning
 
@@ -207,6 +222,14 @@ so no running sum is needed.
 - **Setting the list through tools:** see [toolset](toolset.md) "Static Mesh Spawner meshes".
 - **ByAttribute** reads a mesh path from a point attribute (`AttributeName`) — the route to choose
   meshes from data, such as a mesh-slot parameter copied onto points.
+- **WeightedByCategory** keeps one weighted list per value of a String attribute
+  (`CategoryAttribute`): one spawner gives each tier or kind its own meshes and materials. A
+  number becomes a category with two Attribute Cast nodes (`InputSource`, `OutputType`,
+  `OutputTarget`): to `Integer32`, then to `String` ("2", not "2.000000").
+  - A category no point carries is looked up as the attribute's default value key, and the
+    category equal to the default value ("0" for a cast number) holds that key too. The later
+    one logs "Duplicate entry found in category" and is ignored. List the default value's
+    category first, or the absent category takes the points that carry the default value.
 - Per-point materials replace `OverrideMaterials` only with `bUseAttributeMaterialOverrides` on.
 - **Changing only an entry's descriptor does not reach the level.** When the points are unchanged,
   regeneration keeps the instanced mesh components the spawner made before, with their old

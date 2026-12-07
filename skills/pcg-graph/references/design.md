@@ -78,6 +78,10 @@ its edge cases.
   - On the shared `Overrides` pin, the attribute name must equal the property name. One attribute
     set can then drive several properties.
   - Only the first attribute set and its first entry are read, unless the property is an array.
+  - An Attribute Maths Op on attribute sets keeps its first input's attributes and adds the result,
+    so its output carries two attributes and the pin looks the property name up. Write the result
+    to an attribute named after the property (`OutputTarget` = `InRangeMin`) when it feeds a pin.
+    Symptom: "Override pin 'X' is connected, but attribute 'X' was not found".
   - A missing name logs a warning and the property keeps its node value. Symptom: the parameter
     changes and the output does not.
 - **Data Table Row To Attribute Set** turns one row into one entry; each struct field becomes an

@@ -108,6 +108,10 @@ Any error raised inside the script fails the whole call, side effects included.
 For meshes that change per volume, use a `SoftObjectPath` parameter and the ByAttribute selector
 instead of rewriting entries.
 
+The category selector: set `"MeshSelectorType": "/Script/PCG.PCGMeshSelectorWeightedByCategory"`
+in `AddNode`'s `jsonParams`, then `set_properties` on its sub-object with
+`{"CategoryAttribute": "Tier", "Entries": [{"CategoryEntry": "0", "WeightedMeshEntries": [{"Descriptor": {...}, "Weight": 1}]}]}`.
+
 ## Inspecting output — GetNodeDataView
 
 - **The first call turns inspection on and returns an error** ("No execution data … call this
@@ -147,7 +151,11 @@ instead of rewriting entries.
 
 ## Other tools
 
+- `AddCommentBox` returns the box's id, a GUID string; `RemoveCommentBox` and `UpdateCommentBox`
+  take it. Keep the ids with whatever records a build, so a rebuild can replace its own boxes.
 - `UpdateCommentBox` resets the box color to white unless `color` is passed every time.
+- A box's comment is its title. Zoomed out, the editor draws comment titles large and unwrapped,
+  so long titles of neighbouring boxes run into each other: keep the first line short.
 - `DrawSpline` waits for a person to draw in the viewport; it does not work unattended.
 - `PCGSpatialToolset.RunPCGInstantGraph` runs a graph once into the level without a volume, with
   parameters as a string map.
