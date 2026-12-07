@@ -16,6 +16,13 @@ behaviour the schema does not show. Shared pin labels: `In`, `Out`, `Overrides`.
   `InB`, `Ratio`; other binary and ternary operations use `InA`, `InB`, `InC`. Output `Out`.
 - **Set `Operation` explicitly.** The node only exists as preconfigured entries, one per
   operation; a node made by class has whatever default the class gives.
+- **Operations** (`Public/Elements/Metadata/PCGMetadataMathsOpElement.h`): unary `Sign`, `Frac`,
+  `Truncate`, `Round`, `Sqrt`, `Abs`, `Floor`, `Ceil`, `OneMinus`, `Inc`, `Dec`, `Negate`; binary
+  `Add`, `Subtract`, `Multiply`, `Divide`, `Max`, `Min`, `Pow`, `Modulo`, `Set`; ternary `Clamp`,
+  `Lerp`, `MulAdd` (A + B·C), `AddModulo`. Look here before building a chain: `OneMinus`, `MulAdd`
+  and `Clamp` each replace two or three nodes.
+- `Frac` is `x − floor(x)`, so it returns 0..1 for negative input as well; no offset is needed
+  to wrap an angle.
 - **Output** is a copy of the first spatial input plus the result attribute at `OutputTarget`
   (default `@Source`, the first input's selector).
 - **Cardinality:** data counts must be 1:N, N:1 or N:N, and a single element broadcasts. A
@@ -112,6 +119,10 @@ behaviour the schema does not show. Shared pin labels: `In`, `Out`, `Overrides`.
   FractionalBrownian2D, EdgeMask2D. A `None` target writes nothing, silently.
 - **Perlin2D stays near 0.5.** The output is a sum of octaves around 0.5 and never reaches 0 or 1;
   `Contrast` 1 applies no stretch. Widen it with Attribute Remap before thresholding.
+- **Measure the range before choosing thresholds.** How far the values spread depends on the
+  transform scale and the area sampled, and a range noted for one setup does not hold for another.
+  Read the noise attribute with `GetNodeDataView` over the real points and set the thresholds from
+  that; a threshold outside the measured range turns the feature fully on or fully off.
 - **Scale:** at `Transform` scale 1, one noise feature spans about a hundred metres. Raise the
   `Transform` scale for smaller features.
 - The node seed only shifts the noise; the value itself comes from position.
@@ -158,7 +169,20 @@ so no running sum is needed.
 - **Output points:** at the middle of each module, with X bounds half the module size, rotation
   along the spline (a line along Y gives yaw 90) and Z at half the module height. Read the size with
   `$ScaledLocalSize.X`, or from the `Size` attribute (on by default; `bOutputSizeAttribute`). The
-  symbol is in the `Symbol` attribute. A module's debug color does not reach `$Color`.
+  symbol is in the `Symbol` attribute.
+- **Telling modules apart downstream:** the node leaves `$Color` unset — a filter on `$Color`
+  reads whatever was there and gives a different result from run to run. Turn on
+  `bOutputDebugColorAttribute` and read the module's `debugColor` from the `DebugColor` attribute
+  instead. `ModuleIndex` (`bOutputModuleIndexAttribute`) is the module's place in the sequence,
+  not which module it is. Any `$Color` channel a later node reads has to be written after this
+  node.
+- **The first symbol lands at the spline's first point.** With a spline built from two points,
+  that is the first point of the input data; check which end it is before reading "first row" as
+  "inner row".
+- **Errors that empty the output:** a grammar whose fixed sizes add up to more than the spline
+  length logs "Grammar does not fit for this spline" and the whole spline yields nothing; a symbol
+  that is not in `ModulesInfo` logs "Unmatched token found in grammar". Both arrive in
+  `ExecuteGraphInstance`'s message list.
 - **Seed:** stochastic picks use the node seed. Two Subdivide nodes left at their default seeds
   pick the same sequence; give each its own `Seed`.
 
@@ -184,6 +208,10 @@ so no running sum is needed.
 - **ByAttribute** reads a mesh path from a point attribute (`AttributeName`) — the route to choose
   meshes from data, such as a mesh-slot parameter copied onto points.
 - Per-point materials replace `OverrideMaterials` only with `bUseAttributeMaterialOverrides` on.
+- **Changing only an entry's descriptor does not reach the level.** When the points are unchanged,
+  regeneration keeps the instanced mesh components the spawner made before, with their old
+  settings (collision, distance field, materials). Remove the volume's ISM components and generate
+  again, then read the live values from its `ISM_*` components with `ObjectTools.get_properties`.
 - `OutAttributeName` and `bApplyMeshBoundsToPoints` act only when the `Out` pin is connected.
 
 ### Custom HLSL

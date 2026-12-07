@@ -35,6 +35,16 @@ script call and compare per pixel (mean absolute RGB difference):
 you change), duplicate it first and compare against the untouched copy, or capture the reference before
 editing and accept a cross-time comparison only for materials that do not animate.
 
+## Viewport captures of a level
+
+A level seen through the viewport changes between captures with nothing edited: auto exposure adapts over
+time, and animated materials (water, foam) move. A whole-image mean or a per-pixel count then reports a
+change that is not there.
+
+- Capture the same views before and after the edit, and judge per object: a change shows as a whole object
+  that moved, appeared or vanished in the difference image, not as scattered pixels or a shift in brightness.
+- Compare exposure on a few fixed sample points before blaming the edit for a brightness difference.
+
 ## The output log
 
 Compile failures go to the editor log, `<Project>/Saved/Logs/<Project>.log` in the checkout the editor

@@ -88,6 +88,10 @@ Any error raised inside the script fails the whole call, side effects included.
   (`"/Game/Kit/SM_Slab.SM_Slab"`); arrays as JSON arrays of those. Names that are not parameters of
   the graph are skipped without error — read back with `GetGraphInstanceParams`.
 - `ResetGraphInstanceParams` returns a parameter to the graph default.
+- **An override stays an override after you set it back to the default value.** The volume keeps
+  it, so a later change of the graph default does not reach that volume. Symptom: the graph
+  default changed and the output did not. After trying values on a volume, end with
+  `ResetGraphInstanceParams` on the names you touched, and check `GetGraphInstanceParams`.
 
 ## Static Mesh Spawner meshes
 
@@ -108,6 +112,10 @@ instead of rewriting entries.
 
 - **The first call turns inspection on and returns an error** ("No execution data … call this
   tool again"). Run `ExecuteGraphInstance`, then call it again.
+- **It shows the last execution, not the current parameters.** After `SetGraphInstanceParams`
+  run `ExecuteGraphInstance` before reading, or the view still holds the previous values.
+- **Finding where points disappear:** read the element count of each node along a chain in one
+  script and lay them side by side; the node after which the count drops is the one to inspect.
 - **Inspection belongs to the graph asset.** When several volumes use one graph, inspect one
   volume at a time and wait for each call; overlapping calls on volumes of the same graph freeze
   the editor.
@@ -119,6 +127,12 @@ instead of rewriting entries.
 - `pinLabel` defaults to `Out`; nodes with other outputs (`InsideFilter`, `Output A`) need it set.
 
 ## Execution problems
+
+- **Check the open level before touching a volume.** `SceneTools.get_current_level` first. Running
+  or editing a volume of a level that is not open loads that level's package and marks it
+  modified; opening the level afterwards asks to discard a package that cannot be unloaded, and
+  closing that dialog can crash the editor with "World Memory Leaks". Open the volume's level
+  with `EditorAppToolset.OpenEditorForAsset` before any call on the volume.
 
 - **"Failed to call Execute on instance …"**: generation did not start. Most often a generation is
   still running — a volume regenerates after a graph edit — and calling again succeeds. In a

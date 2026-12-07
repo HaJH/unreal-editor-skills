@@ -99,6 +99,11 @@ its edge cases.
 - **Same-type nodes start with the same `Seed`.** A new node's seed is a hash of its class name.
   Two Transform Points in one graph draw the same random sequence for the same point and move
   together. Give each its own `Seed`, or wire one from a parameter (`Seed` has an override pin).
+- **Copies inherit their randomness from the target seeds.** Copy Points hashes each copy's seed
+  from its source and target point seeds, so targets that share a seed give identical copies: every
+  random node after the copy draws the same values on each target, and a pattern repeats once per
+  target. Authored targets (Create Points rotated into sectors, all at the origin) easily share
+  one: give each target point its own `seed`.
 - **Point `$Seed` carries randomness per point.** Samplers set it from the cell or the position;
   Create Points sets it from the position when the authored seed is 0. Points at the same position
   get the same seed, and position seeds use whole centimetres, so points within one centimetre

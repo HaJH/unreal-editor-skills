@@ -43,6 +43,10 @@ renders and the output log yourself** — a successful return is not evidence.
 - 나이아가라 모듈·동적 입력·함수 그래프도 같은 `ImportGraph`로 넣는다. 스크래치 패드 경로와 클립보드 형식은 [그래프 가져오기](references/materials.md#나이아가라-스크립트-그래프)에서 확인한다.
 - **Verify renders by capture, read through a script, never by eye on a screenshot.** See
   [verification](references/verification.md).
+- **When a call does not return, look for a modal dialog before calling again.** A dialog blocks the game
+  thread, so every MCP call hangs behind it. With the AgentEditorTools plugin its title and text are logged
+  to `<Project>/Saved/AgentEditorTools/ModalDialogs.jsonl`. Report the dialog to the user instead of
+  closing it: its buttons can discard their unsaved work.
 
 ## Topics
 
@@ -51,7 +55,7 @@ renders and the output log yourself** — a successful return is not evidence.
 | Batching calls in one script | [scripting](references/scripting.md) | More than a few calls, or a call that must not abort the batch |
 | Clicking and typing in editor UI | [slate](references/slate.md) | Pasting T3D without the plugin, pressing Apply, closing tabs, anything only the UI can do |
 | Material graphs and instances | [materials](references/materials.md) | Importing or pasting a graph, wiring the output, group order, instance switches |
-| Checking the result | [verification](references/verification.md) | Before saying a material or instance "works"; reading compile failures |
+| Checking the result | [verification](references/verification.md) | Before saying a material or instance "works"; comparing level captures before and after an edit; reading compile failures |
 | Saving, moving, deleting assets | [assets](references/assets.md) | Renames, cleanup, finding what still references an asset |
 
 ## Common mistakes

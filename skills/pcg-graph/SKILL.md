@@ -76,3 +76,6 @@ every structural change.** A viewport that shows nothing does not say which node
 | Setting a Static Mesh Spawner's meshes through `jsonParams` | `MeshSelectorParameters` is read-only to the tool | Set `MeshEntries` on the selector sub-object with `ObjectTools.set_properties` |
 | Taking the first `GetNodeDataView` error as a graph fault | The first call only turns inspection on | `ExecuteGraphInstance`, then call it again |
 | Sending selectors as `PCGBegin(name)PCGEnd` | The tool reads the plain string form | `$Position.Y`, `MyAttr`, `@Data.MyAttr`; read back with `GetNodeInfo` |
+| Filtering Subdivide Spline output on `$Color` | `$Color` is never set there; the result changes from run to run | `bOutputDebugColorAttribute` and the `DebugColor` attribute ([nodes](references/nodes.md) "Grammar subdivision") |
+| Copy Points onto authored targets that share one seed | Every random node after the copy repeats the same draw on each target | A distinct `seed` per target point ([design](references/design.md) "Determinism") |
+| Trying values on a volume and setting them back by hand | The overrides stay; later graph defaults never show on that volume | `ResetGraphInstanceParams` ([toolset](references/toolset.md) "Graph parameters") |

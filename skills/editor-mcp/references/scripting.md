@@ -20,6 +20,9 @@ states, as seen on UE 5.8:
   the risky call is never made: read `MaterialInstanceTools.list_parameters` before querying parameter
   names, `ObjectTools.list_properties` before reading property names.
 - **`AssetTools.read_file` refuses files above 80 KB.** Split large inputs into chunks on the local side.
+- **`read_file` reads only under the project's `Content/` and `Saved/` folders**, and the sandbox has no
+  `exec` or `eval`: a script cannot load its own code from a file. Send the whole body in the call, and keep
+  only data (JSON) in files the script reads.
 - **`AssetTools.write_file` writes only `.csv`, `.html`, `.json`, `.md`, `.py`, `.txt`**, and only under
   `/Game/`, an enabled plugin's `Content/`, or the project `Saved/` folder. Write binary payloads (base64
   images) as `.txt`.
