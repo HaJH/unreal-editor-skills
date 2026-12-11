@@ -7,26 +7,29 @@ working copy.
 
 ## Saving
 
-- `AssetTools.save_assets(asset_paths)` saves the listed packages; an empty list saves every dirty package,
-  the user's unsaved work included.
-- Confirm with `AssetTools.is_dirty(path)` and that the `.uasset` exists on disk.
-- **`SceneTools.load_level` saves dirty packages.** It accepts the Save Content prompt by itself, so
-  every unsaved package is written, the user's unsaved work included. Check the packages you touched
-  with `is_dirty` before loading a level, and save or leave them on purpose.
+- `AssetToolset.SaveAsset(assetPath)` saves one asset. Call it for each asset you changed.
+- Confirm with `AssetToolset.IsDirty(assetPath)` and that the `.uasset` exists on disk.
+- **`LevelToolset.LoadLevel(levelPath, unsavedChangesPolicy)` fails by default when the open level has
+  unsaved changes** (`Fail`), naming them. `Save` and `Discard` act on the user's unsaved level work as
+  well — pass one only when that is what the user wants.
 
 ## Moving and renaming
 
-- `AssetTools.move(path, new_path)` renames and repoints referencers. Afterwards check that
-  `exists(old_path)` is false (no redirector left) and that a referencer reads the new path, then save.
+- `AssetToolset.Move(path, newPath)` renames and repoints referencers. Afterwards check that `Exists` on the
+  old path is false and that a referencer reads the new path, then save. If a redirector is left at the old
+  path, `FixUpRedirectors(path, bDeleteRedirectors=true)` on that asset path clears it — a folder path there
+  fixes every redirector under the folder.
 - Text that names the old path (config, data tables in csv, docs) is not updated — grep for it.
 
 ## Deleting
 
-- Run `AssetTools.get_referencers(path)` first. A primary asset label (`AssetLabel_*`) lists every asset in
-  its folder as a reference — that is bookkeeping, not use.
-- `AssetTools.delete` takes an asset or a whole folder. Confirm with `exists` and `find_assets` on the folder.
+- Run `AssetToolset.GetReferencers(assetPath)` first. A primary asset label (`AssetLabel_*`) lists every
+  asset in its folder as a reference — that is bookkeeping, not use.
+- `AssetToolset.Delete(path)` takes an asset or a whole folder. Confirm with `Exists`, and with `FindAssets`
+  on the folder.
+- `FindAssets` sees only assets saved to disk; one created and not yet saved is missing from its result.
 
 ## Creating to match an existing asset
 
-Read the reference asset's settings with `ObjectTools.get_properties`, compare with the new asset, and write
+Read the reference asset's settings with `ObjectToolset.GetProperties`, compare with the new asset, and write
 only what differs. Hard-coded values drift when the reference changes.

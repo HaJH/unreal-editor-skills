@@ -6,14 +6,16 @@ instance known to render — so a broken check is not mistaken for a broken asse
 
 ## Captures
 
-- `EditorToolset.EditorAppToolset.CaptureAssetImage` with `{"assetPath": "/Game/Dir/Asset"}` renders the
-  asset thumbnail (256×256); the base64 PNG is in `returnValue.data`. In a script, write it to
-  `Saved/…/<name>.txt` with `AssetTools.write_file`, then decode and compare locally with
-  `python scripts/pngdiff.py` — the image never enters the conversation.
+- `EditorToolset.EditorAppToolset.CaptureAssetImage` with `assetPath="/Game/Dir/Asset"` renders the asset
+  thumbnail (256×256). Call it from a script ([scripting](scripting.md)): there it returns
+  `{"data": <base64 PNG>, "mimeType": "image/png"}`. Write `data` to `<dir>/<name>.txt` with Python's `open`
+  (the directory must exist), then compare locally with `python scripts/pngdiff.py`, which reads those base64 `.txt` files as they
+  are — the image never enters the conversation. A direct call returns the picture as an image in the result instead.
 - **Flat mid grey (at most two colours, every channel about 96) is the default material**: the shader is
   still compiling or failed. `pngdiff.py stat` reports it as `default_material`. Look for a failure in the
   log; if there is none, capture again after other work — a recompile right after a switch change takes
-  seconds to minutes. A material that is meant to be flat grey cannot be judged this way.
+  seconds to minutes, and the first capture of an asset after the editor starts comes back grey while its
+  shaders load. A material that is meant to be flat grey cannot be judged this way.
 - **Flat black where content should be** is not a capture artefact: the material's output is not reaching
   the renderer. See [materials](materials.md) "Root output and MCP edits".
 
@@ -49,8 +51,9 @@ change that is not there.
 
 Compile failures go to the editor log, `<Project>/Saved/Logs/<Project>.log` in the checkout the editor
 has open — the material editor's own error list can be empty at the same time. Read it with the agent's own
-file and search tools (it is far above `AssetTools.read_file`'s size limit). After an editor restart the
-earlier session's log is the newest `<Project>-backup-*.log`.
+file and search tools, or ask the editor: `Engine.LogSubsystem.GetLogEntries(pattern, logCategory,
+maxEntries)` returns the matching entries from the end of the current session's log. After an editor restart
+the earlier session's log is the newest `<Project>-backup-*.log`.
 
 ```
 LogMaterial: Warning: [AssetLog] …\MI_Card.uasset: Failed to compile Material Instance with Base M_Card for platform PCD3D_SM6, Default Material will be used in game.
